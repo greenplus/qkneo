@@ -9,7 +9,7 @@
     />
     <link rel="canonical" href="https://greenplus.github.io/qkneo/" />
     <title>素数大富豪NEO</title>
-    <link rel="stylesheet" href="./client-common/styles.css?v=shared-7a205177d4d1" />
+    <link rel="stylesheet" href="./client-common/styles.css?v=shared-f01481d4b0cf" />
     <link rel="stylesheet" href="./theme.css?v=neo-20260805-2" />
   </head>
   <body>
@@ -167,6 +167,16 @@
                 <button id="leaveBtn" class="ghost-button compact" type="button">退室</button>
               </div>
             </div>
+            <details class="display-settings">
+              <summary>表示設定</summary>
+              <label class="card-design-setting" for="cardDesignSelect">
+                <span>トランプのデザイン</span>
+                <select id="cardDesignSelect" class="full-select">
+                  <option value="default">デフォルト</option>
+                  <option value="divisibility">倍数判定を補助</option>
+                </select>
+              </label>
+            </details>
             <div id="nextHint" class="next-hint">まずはサンプル登録を読み込みます。</div>
             <dl class="status-list">
               <div>
@@ -421,6 +431,6 @@
     </dialog>
 
     <script src="./product-config.js?v=neo-ui-20261004"></script>
-    <script src="./client-common/app.js?v=shared-deeb5bd4c223"></script>
+    <script src="./client-common/app.js?v=shared-f01481d4b0cf"></script>
   </body>
 </html>
