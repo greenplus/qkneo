@@ -121,6 +121,8 @@ const state = {
   sampleOptions: [],
   deckCount: "-",
   fieldNumber: "",
+  fieldNumberAnnotation: "",
+  compositeRequired: false,
   revolution: false,
   fieldCards: [],
   handCounts: [],
@@ -1814,6 +1816,8 @@ function resetRoomView() {
   state.currentTurn = "";
   state.fieldCards = [];
   state.fieldNumber = "";
+  state.fieldNumberAnnotation = "";
+  state.compositeRequired = false;
   state.revolution = false;
   state.deckCount = "-";
   state.currentRoomHasCpu = false;
@@ -2236,6 +2240,8 @@ function playerLabel(player) {
 function renderField(msg) {
   state.deckCount = String(msg.deck_count ?? "-");
   state.fieldNumber = msg.field_number == null ? "" : String(msg.field_number);
+  state.fieldNumberAnnotation = msg.field_number_annotation || "";
+  state.compositeRequired = Boolean(msg.composite_required);
   state.revolution = Boolean(msg.revolution);
   state.fieldCards = msg.field || [];
   state.handCounts = msg.hand_counts || [];
@@ -2251,7 +2257,7 @@ function renderFieldCards() {
   el.fieldCards.innerHTML = "";
   el.fieldNumber.textContent = isPreview
     ? displayFieldNumber(state.flowPreviewNumber)
-    : displayFieldNumber(state.fieldNumber);
+    : displayFieldNumber(state.fieldNumber, state.fieldNumberAnnotation);
   let countLabel = document.getElementById("fieldDisplayCount");
   if (!countLabel) {
     countLabel = document.createElement("span");
@@ -2274,9 +2280,10 @@ function renderFieldCards() {
   }
 }
 
-function displayFieldNumber(number) {
+function displayFieldNumber(number, annotation = "") {
   if (number === "X") return "∞";
-  return number === "" || number == null ? "なし" : String(number);
+  if (number === "" || number == null) return "なし";
+  return annotation ? `${number}（${annotation}）` : String(number);
 }
 
 function showFlowPreview(cards, number = "") {
@@ -2581,8 +2588,9 @@ function renderAll() {
   }
   renderCpuChooser();
   renderTurnOrderSettings();
-  el.playBtn.disabled = !isMyTurn() || !state.selectedCards.length || (state.compositeMode && !state.compositeTokens.length);
-  el.playBtn.textContent = isHnpChallengeSelection() ? "HNPチャレンジ" : "出す";
+  const mustPlayComposite = state.compositeRequired && state.hand.length >= 4 && !state.compositeMode;
+  el.playBtn.disabled = !isMyTurn() || !state.selectedCards.length || mustPlayComposite || (state.compositeMode && !state.compositeTokens.length);
+  el.playBtn.textContent = mustPlayComposite ? "合成数出しのみ" : isHnpChallengeSelection() ? "HNPチャレンジ" : "出す";
   el.compositeModeBtn.disabled = !state.allowComposite || state.roomState !== "playing" || !state.hand.length;
   el.compositeModeBtn.textContent = "合成数出し";
   el.compositeModeBtn.classList.toggle("hidden", state.compositeMode || !state.allowComposite);
@@ -2960,7 +2968,7 @@ function renderTournamentSpectator(activeMatches) {
       ? `${selected.current_turn}の手番`
       : "開始待ち";
   el.tournamentSpectatorDeck.textContent = selected.deck_count ?? "-";
-  el.tournamentSpectatorFieldNumber.textContent = displayFieldNumber(selected.field_number);
+  el.tournamentSpectatorFieldNumber.textContent = displayFieldNumber(selected.field_number, selected.field_number_annotation);
   el.tournamentSpectatorViewerCount.textContent = `${selected.viewer_count || 0}人`;
 
   const fieldCards = selected.field || [];
